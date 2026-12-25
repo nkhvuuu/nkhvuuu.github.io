@@ -991,6 +991,7 @@ en: {
   filterBtn: "Filter", filterClear: "Clear filters",
   sortLabel: "Sort", sortNew: "Newest", sortLow: "Lowest price", sortHigh: "Highest price",
   countItems: "{n} pieces", countItem1: "1 piece", emptyGrid: "Nothing here yet. Try another filter, or ask us to find it.", emptyCta: "See pre-orders on Instagram",
+  soldOut: "Sorry, a piece in your bag has just sold, so we took it out.",
   failGrid: "The pieces couldn't load just now. Check your connection and try again, or see what's in stock on Instagram.", failRetry: "Try again",
   arrAll: "Shop all", arrPrev: "Scroll back", arrNext: "Scroll on",
   size: "Size", cond: "Condition", gradeOut: "{g}/10",
@@ -1144,6 +1145,7 @@ vi: {
   filterBtn: "Lọc", filterClear: "Bỏ lọc",
   sortLabel: "Sắp xếp", sortNew: "Mới nhất", sortLow: "Giá thấp nhất", sortHigh: "Giá cao nhất",
   countItems: "{n} món", countItem1: "1 món", emptyGrid: "Chưa có món nào. Bạn thử bộ lọc khác, hoặc nhờ shop tìm giúp nhé.", emptyCta: "Xem đồ order trên Instagram",
+  soldOut: "Tiếc quá, một món trong giỏ vừa bán mất nên shop đã bỏ ra khỏi giỏ.",
   failGrid: "Chưa tải được sản phẩm. Bạn kiểm tra mạng rồi thử lại, hoặc xem đồ có sẵn trên Instagram nhé.", failRetry: "Thử lại",
   arrAll: "Xem tất cả", arrPrev: "Cuộn lại", arrNext: "Cuộn tiếp",
   size: "Size", cond: "Tình trạng", gradeOut: "{g}/10",
@@ -2029,7 +2031,7 @@ function validateStep1() {
 /* the order is saved to the shop database (anyone may add one, only the shop may read them) */
 function placeOrder() {
   var T = totals(), c = ST.cloud;
-  if (!(c && c.url && c.key) || co.busy) return;
+  if (!(c && c.url && c.key) || co.busy || !T.items.length) return;
   var uc = co.pay !== "bank" ? usdCalc(T.due, co.pay) : null;
   var data = {
     lang: lang, delivery: co.delivery, pay: co.pay, name: co.name.trim(), phone: co.phone.trim(), zalo: co.zalo.trim(), whatsapp: co.wa.trim(), ig: co.noIG ? "" : igClean(co.ig), via: co.noIG ? "phone" : "ig", contact: contactLine(), address: co.delivery === "pickup" ? "" : co.address.trim(), note: co.note.trim(),
@@ -2050,6 +2052,7 @@ function openCheckout() {
   loadQR();
   co.step = 1; co.failed = false; co.busy = false;
   closeDlg("bagDlg"); renderCheckout(); openDlg("coDlg");
+  if (CLOUD_ON) loadCloud(window.ddLoad());   /* the page may have been open for hours: check again that every piece is still for sale at this price */
 }
 
 /* ---------- VietQR (EMVCo / NAPAS 247) ---------- */
@@ -2533,20 +2536,29 @@ window.ddBuildDoc = function () { return buildDoc(S); };
 initAdmin();
 function showAll() {
   cleanCart(); applyStatic(); renderGrid(); renderBag();
-  if ($("#coDlg").open) renderCheckout();
+  if (!$("#coDlg").open) return;
+  if (co.step < 3 && !co.busy && !cart.length) { closeDlg("coDlg"); openBag(); } else renderCheckout();
 }
 function gotCloud(data) {
+  clearTimeout(slowTimer);
+  if (!data.settings && cached && cached.settings) data.settings = cached.settings;   /* settings couldn't be read this time: keep the last ones, not the ones typed into this file */
   var text = JSON.stringify(data), same = LOAD === "ready" && text === cachedText;
-  LOAD = "ready";
+  var had = cart.length;
+  LOAD = "ready"; cached = data;
   if (same) { cleanCart(); saveCart(); return; }   /* nothing changed since the last visit: leave the page as it is */
   if (data.products.length || data.feed.length || data.settings) { applyCloud(data); LS.set(CLOUD_KEY, text); cachedText = text; cleanCart(); saveCart(); }
   showAll();
+  if (cart.length < had) toast(t("soldOut"));
 }
 function noCloud() {
+  clearTimeout(slowTimer);
   if (LOAD !== "loading") return;   /* the copy from the last visit is already on the page */
   LOAD = "failed"; showAll();
 }
+/* if the database is only slow, say so after 12 seconds; the pieces still appear if the answer comes later */
+var slowTimer = null;
 function loadCloud(first) {
+  clearTimeout(slowTimer); slowTimer = setTimeout(noCloud, 12000);
   first.then(null, function () {   /* one quiet second try */
     return new Promise(function (ok) { setTimeout(ok, 1500); }).then(window.ddLoad);
   }).then(gotCloud, noCloud);
