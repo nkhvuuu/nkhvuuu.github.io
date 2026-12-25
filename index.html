@@ -991,7 +991,8 @@ en: {
   filterBtn: "Filter", filterClear: "Clear filters",
   sortLabel: "Sort", sortNew: "Newest", sortLow: "Lowest price", sortHigh: "Highest price",
   countItems: "{n} pieces", countItem1: "1 piece", emptyGrid: "Nothing here yet. Try another filter, or ask us to find it.", emptyCta: "See pre-orders on Instagram",
-  soldOut: "Sorry, a piece in your bag has just sold, so we took it out.",
+  soldOut: "Sorry, a piece in your bag has just sold, so we took it out.", justChanged: "The price or payment details have just changed. Please check them again before you pay.",
+  paidAlready: "If you've already paid, message us on Instagram @{h} and we'll sort it out.",
   failGrid: "The pieces couldn't load just now. Check your connection and try again, or see what's in stock on Instagram.", failRetry: "Try again",
   arrAll: "Shop all", arrPrev: "Scroll back", arrNext: "Scroll on",
   size: "Size", cond: "Condition", gradeOut: "{g}/10",
@@ -1021,7 +1022,7 @@ en: {
   polShipT: "Shipping worldwide", polShipD: "We ship worldwide from Hanoi. Pick-up at the shop and standard shipping in Vietnam are free. Express and international shipping are charged at the courier's rate, which depends on your country and the weight of your order. Send us your order and we'll reply with the exact fee before you pay.",
   polPayT: "Payment", polPayD: "In Vietnam, pay by bank transfer (VietQR). Anywhere else, pay with PayPal or Zelle. We ship once your payment arrives; no cash on delivery.",
   polAuthT: "Authentic, no returns", polAuthD: "Everything is authentic. Check the photos, size and grade, and ask us anything first: all sales are final.",
-  polPrivT: "Your details", polPrivD: "The details you type at checkout stay on your device until you send your order to us on {ch}. We only use them to process and ship your order.",
+  polPrivT: "Your details", polPrivD: "The details you type at checkout stay on your device until you tap Place order. Your order is then saved in our order system and we get an alert on our phones, through outside services we use. We only use your details to process and ship your order.",
   bagH: "Your bag", bagEmpty: "Your bag is empty.", remove: "Remove", subtotal: "Subtotal", checkout: "Checkout",
   coH: "Checkout", st1: "Your details", st2: "Pay & send",
   cName: "Full name", cPhone: "Phone number", cDelivery: "How should we get it to you?",
@@ -1145,7 +1146,8 @@ vi: {
   filterBtn: "Lọc", filterClear: "Bỏ lọc",
   sortLabel: "Sắp xếp", sortNew: "Mới nhất", sortLow: "Giá thấp nhất", sortHigh: "Giá cao nhất",
   countItems: "{n} món", countItem1: "1 món", emptyGrid: "Chưa có món nào. Bạn thử bộ lọc khác, hoặc nhờ shop tìm giúp nhé.", emptyCta: "Xem đồ order trên Instagram",
-  soldOut: "Tiếc quá, một món trong giỏ vừa bán mất nên shop đã bỏ ra khỏi giỏ.",
+  soldOut: "Tiếc quá, một món trong giỏ vừa bán mất nên shop đã bỏ ra khỏi giỏ.", justChanged: "Giá hoặc thông tin thanh toán vừa thay đổi. Bạn xem lại trước khi thanh toán nhé.",
+  paidAlready: "Nếu bạn đã chuyển tiền rồi, bạn nhắn shop qua Instagram @{h} để shop xử lý nhé.",
   failGrid: "Chưa tải được sản phẩm. Bạn kiểm tra mạng rồi thử lại, hoặc xem đồ có sẵn trên Instagram nhé.", failRetry: "Thử lại",
   arrAll: "Xem tất cả", arrPrev: "Cuộn lại", arrNext: "Cuộn tiếp",
   size: "Size", cond: "Tình trạng", gradeOut: "{g}/10",
@@ -1175,7 +1177,7 @@ vi: {
   polShipT: "Ship toàn thế giới", polShipD: "Shop ship đi toàn thế giới từ Hà Nội. Nhận tại shop và giao tiêu chuẩn trong nước đều miễn phí. Giao hỏa tốc và ship quốc tế tính theo giá của đơn vị vận chuyển, tùy quốc gia và cân nặng của đơn hàng. Bạn gửi đơn cho shop, shop sẽ báo phí chính xác trước khi bạn thanh toán.",
   polPayT: "Thanh toán", polPayD: "Ở Việt Nam bạn chuyển khoản ngân hàng (VietQR), ở nước ngoài bạn thanh toán qua PayPal hoặc Zelle. Shop gửi hàng sau khi nhận được tiền, không nhận COD.",
   polAuthT: "Hàng auth, không đổi trả", polAuthD: "Mọi sản phẩm đều là hàng auth. Bạn xem kỹ ảnh, size, tình trạng và cứ hỏi shop thoải mái trước khi chốt nhé, vì shop không nhận đổi trả.",
-  polPrivT: "Thông tin của bạn", polPrivD: "Thông tin bạn nhập ở bước thanh toán chỉ nằm trên thiết bị của bạn cho đến khi bạn gửi đơn cho shop qua {ch}. Shop chỉ dùng chúng để xử lý và giao đơn.",
+  polPrivT: "Thông tin của bạn", polPrivD: "Thông tin bạn nhập chỉ ở trên máy của bạn cho tới khi bạn bấm Đặt hàng. Lúc đó đơn được lưu vào hệ thống đơn hàng của shop và shop nhận thông báo trên điện thoại, qua các dịch vụ bên ngoài mà shop dùng. Shop chỉ dùng thông tin này để xử lý và giao đơn.",
   bagH: "Giỏ hàng", bagEmpty: "Giỏ hàng đang trống.", remove: "Xóa", subtotal: "Tạm tính", checkout: "Thanh toán",
   coH: "Thanh toán", st1: "Thông tin của bạn", st2: "Thanh toán & gửi đơn",
   cName: "Họ và tên", cPhone: "Số điện thoại", cDelivery: "Bạn muốn nhận hàng thế nào?",
@@ -1781,9 +1783,9 @@ function renderBag() {
   var items = bagItems();
   $("#bagCount").textContent = items.length;
   if (!items.length) {
-    $("#bagList").innerHTML = '<p class="bag-empty">' + esc(t("bagEmpty")) + "</p>";
+    $("#bagList").innerHTML = alertHTML() + '<p class="bag-empty">' + esc(t("bagEmpty")) + "</p>";
   } else {
-    $("#bagList").innerHTML = items.map(function (p) {
+    $("#bagList").innerHTML = alertHTML() + items.map(function (p) {
       return '<div class="bag-row">' + thumbHTML(p) + '<div><p class="bn">' + esc(p.name) + '</p><p class="bm">' + esc(p.brand) + (p.size ? " · " + esc(t("size") + " " + fmtSize(p.size)) : "") + (p.type === "preorder" ? " · " + esc(t("badgePre")) : "") + '</p></div><div class="bp"><span>' + money(p.price) + '</span><button type="button" class="mini" data-remove="' + esc(p.id) + '">' + esc(t("remove")) + "</button></div></div>";
     }).join("");
   }
@@ -1846,7 +1848,12 @@ function renderDetail(idx) {
 function openDetail(id) { detailId = id; renderDetail(0); openDlg("detailDlg"); }
 
 /* ---------- checkout ---------- */
-var co = { step: 1, delivery: "pickup", name: "", phone: "", zalo: "", wa: "", noIG: false, ig: "", address: "", note: "", pay: "", failed: false, busy: false };
+var co = { step: 1, delivery: "pickup", name: "", phone: "", zalo: "", wa: "", noIG: false, ig: "", address: "", note: "", pay: "", failed: false, busy: false, run: 0, alert: "", paidHint: false };
+/* a note at the top of the open bag or checkout window: a toast would be hidden behind it */
+function alertHTML() {
+  return co.alert ? '<p class="notice" role="alert">' + esc(t(co.alert) + (co.paidHint ? " " + t("paidAlready", { h: ST.ig.stock }) : "")) + "</p>" : "";
+}
+function setAlert(key) { co.alert = key; co.paidHint = !!key && $("#coDlg").open && co.step === 2; }
 LS.del("dd-details");   /* older versions remembered the customer's details; this one keeps nothing */
 function quotedDelivery(d) { return d === "express" || d === "intl"; }
 function totals() {
@@ -1946,7 +1953,7 @@ function renderCheckout() {
   stepper();
   var T = totals(), body = $("#coBody"), h = "", intl = co.delivery === "intl";
   if (co.step === 1) {
-    h += '<form class="form" id="coForm" novalidate>' +
+    h += '<form class="form" id="coForm" novalidate>' + alertHTML() +
       '<fieldset class="opts"><legend>' + esc(t("cDelivery")) + "</legend>" +
       DELIVERY.map(function (d) {
         return '<label class="opt"><input type="radio" name="co-delivery" id="co-d-' + d + '" value="' + d + '"' + (co.delivery === d ? " checked" : "") + "><span>" + esc(t("d_" + d)) + '</span><span class="fee">' + esc(quotedDelivery(d) ? t("quoted") : t("free")) + "</span></label>";
@@ -1973,7 +1980,7 @@ function renderCheckout() {
     var order = payOrder();
     if (order.indexOf(co.pay) < 0) co.pay = order[0];
     var igLink = '<a class="' + (co.failed ? "btn solid wide" : "lnk") + '" data-co="send" href="https://ig.me/m/' + encodeURIComponent(handle) + '"' + ext + ">" + esc(t(co.failed ? "sendBtn" : "orSendIG")) + "</a>";
-    h += '<div class="form"><div class="sum">' + sumLines(T) + "</div>";
+    h += '<div class="form">' + alertHTML() + '<div class="sum">' + sumLines(T) + "</div>";
     if (T.pre.length) h += '<p class="hint">' + esc(t("preShipLater")) + "</p>";
     h += '<fieldset class="opts"><legend>' + esc(t("payL")) + "</legend>" + order.map(function (m) {
       return '<label class="opt"><input type="radio" name="co-pay" value="' + m + '"' + (co.pay === m ? " checked" : "") + "><span>" + esc(t("pm_" + m)) + "</span></label>";
@@ -2028,10 +2035,29 @@ function validateStep1() {
   if (!ok) { var first = $("#coForm .err:not([hidden])"); if (first) { var inp = first.parentNode.querySelector("input"); if (inp) inp.focus(); } }
   return ok;
 }
-/* the order is saved to the shop database (anyone may add one, only the shop may read them) */
+/* what the customer has on screen: the pieces, their prices, and where the money goes */
+function orderKey() {
+  var T = totals(), uc = co.pay !== "bank" ? usdCalc(T.due, co.pay) : null;
+  return JSON.stringify([T.items.map(function (p) { return [p.id, p.price, p.type]; }), T.due, uc && uc.total, co.pay === "bank" ? ST.bank : 0]);
+}
+/* "Place order" first asks the database once more. If a piece has sold or an amount has moved, nothing is sent: the
+   customer sees what changed and decides again. If the check gets no answer within 6 seconds, the order goes out as it is. */
 function placeOrder() {
+  if (co.busy || !CLOUD_ON || !totals().items.length) return;
+  var run = ++co.run, key = orderKey();
+  co.busy = true; co.failed = false; setAlert(""); renderCheckout();
+  Promise.race([window.ddLoad(), new Promise(function (ok, no) { setTimeout(no, 6000); })]).then(function (data) { if (run === co.run) gotCloud(data); }).then(null, function () {}).then(function () {
+    if (run !== co.run) return;
+    co.busy = false;
+    if (!$("#coDlg").open) return;   /* closed while we were checking: they have not gone ahead */
+    if (orderKey() === key) { sendOrder(); return; }
+    if (!co.alert) setAlert("justChanged");
+    showCheckout();
+  });
+}
+/* the order is saved to the shop database (anyone may add one, only the shop may read them) */
+function sendOrder() {
   var T = totals(), c = ST.cloud;
-  if (!(c && c.url && c.key) || co.busy || !T.items.length) return;
   var uc = co.pay !== "bank" ? usdCalc(T.due, co.pay) : null;
   var data = {
     lang: lang, delivery: co.delivery, pay: co.pay, name: co.name.trim(), phone: co.phone.trim(), zalo: co.zalo.trim(), whatsapp: co.wa.trim(), ig: co.noIG ? "" : igClean(co.ig), via: co.noIG ? "phone" : "ig", contact: contactLine(), address: co.delivery === "pickup" ? "" : co.address.trim(), note: co.note.trim(),
@@ -2050,7 +2076,7 @@ function placeOrder() {
 function openCheckout() {
   if (!bagItems().length) return;
   loadQR();
-  co.step = 1; co.failed = false; co.busy = false;
+  co.step = 1; co.failed = false; co.busy = false; co.run++; setAlert("");
   closeDlg("bagDlg"); renderCheckout(); openDlg("coDlg");
   if (CLOUD_ON) loadCloud(window.ddLoad());   /* the page may have been open for hours: check again that every piece is still for sale at this price */
 }
@@ -2417,7 +2443,9 @@ document.addEventListener("submit", function (e) {
   var f = e.target;
   if (f.id === "coForm") {
     if (!validateStep1()) return;
-    co.step = 2; renderCheckout(); return;
+    co.step = 2; setAlert(""); renderCheckout();
+    if (CLOUD_ON) loadCloud(window.ddLoad());   /* and once more now that the payment details are about to be used */
+    return;
   }
   if (f.id === "pForm") {
     readDraftFields();
@@ -2533,11 +2561,21 @@ window.ddBuildDoc = function () { return buildDoc(S); };
   if (!top || !hero || !("IntersectionObserver" in window)) return;
   new IntersectionObserver(function (e) { top.classList.toggle("hero-gone", !e[0].isIntersecting); }, { rootMargin: "-90px 0px 0px 0px" }).observe(hero);
 })();
+$("#bagDlg").addEventListener("close", function () { setAlert(""); });
 initAdmin();
 function showAll() {
   cleanCart(); applyStatic(); renderGrid(); renderBag();
+  showCheckout();
+}
+/* redraw the open checkout, leaving the cursor and scroll where they were; with nothing left to buy, go back to the bag */
+function showCheckout() {
   if (!$("#coDlg").open) return;
-  if (co.step < 3 && !co.busy && !cart.length) { closeDlg("coDlg"); openBag(); } else renderCheckout();
+  if (co.step < 3 && !co.busy && !cart.length) { closeDlg("coDlg"); openBag(); return; }
+  var a = document.activeElement, id = a && a.closest && a.closest("#coBody") ? a.id : "", from = id ? a.selectionStart : null, y = $("#coBody").scrollTop;
+  renderCheckout();
+  if (!co.alert) $("#coBody").scrollTop = y;
+  var el = id && document.getElementById(id);
+  if (el) { el.focus({ preventScroll: true }); if (from != null) try { el.setSelectionRange(from, from); } catch (e) {} }
 }
 function gotCloud(data) {
   clearTimeout(slowTimer);
@@ -2546,9 +2584,13 @@ function gotCloud(data) {
   var had = cart.length;
   LOAD = "ready"; cached = data;
   if (same) { cleanCart(); saveCart(); return; }   /* nothing changed since the last visit: leave the page as it is */
+  var key = $("#coDlg").open && co.step === 2 ? orderKey() : "";
   if (data.products.length || data.feed.length || data.settings) { applyCloud(data); LS.set(CLOUD_KEY, text); cachedText = text; cleanCart(); saveCart(); }
+  var lost = cart.length < had, open = $("#coDlg").open && co.step < 3 || $("#bagDlg").open;
+  if (open && lost) setAlert("soldOut");
+  else if (key && orderKey() !== key) setAlert("justChanged");
   showAll();
-  if (cart.length < had) toast(t("soldOut"));
+  if (lost && !open) toast(t("soldOut"));
 }
 function noCloud() {
   clearTimeout(slowTimer);
