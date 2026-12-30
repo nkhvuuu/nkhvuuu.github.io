@@ -635,6 +635,7 @@ dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(440px,
           <button type="button" class="fbtn" id="filterBtn" aria-expanded="false" aria-controls="fpanel"><span data-i18n="filterBtn">Filter</span><span class="fcount num" id="filterCount" hidden=""></span></button>
           <label class="sort" for="sortSel"><span class="vh" data-i18n="sortLabel">Sort</span>
             <select id="sortSel">
+              <option value="pick" data-i18n="sortPick">Featured</option>
               <option value="new" data-i18n="sortNew">Newest</option>
               <option value="low" data-i18n="sortLow">Lowest price</option>
               <option value="high" data-i18n="sortHigh">Highest price</option>
@@ -884,7 +885,7 @@ en: {
   ty_hair: "Hair accessories", ty_belts: "Belts", ty_other: "Other",
   typeL: "Type", typeAll: "All", brandL: "Brand", brandAll: "All brands", sizeL: "Size", sizeAll: "All", sizeGuideLink: "Size guide",
   filterBtn: "Filter", filterClear: "Clear filters",
-  sortLabel: "Sort", sortNew: "Newest", sortLow: "Lowest price", sortHigh: "Highest price",
+  sortLabel: "Sort", sortPick: "Featured", sortNew: "Newest", sortLow: "Lowest price", sortHigh: "Highest price",
   countItems: "{n} pieces", countItem1: "1 piece", emptyGrid: "Nothing here yet. Try another filter, or ask us to find it.", emptyCta: "See pre-orders on Instagram",
   arrAll: "Shop all", arrPrev: "Scroll back", arrNext: "Scroll on",
   size: "Size", cond: "Condition", gradeOut: "{g}/10",
@@ -1036,7 +1037,7 @@ vi: {
   ty_hair: "Phụ kiện tóc", ty_belts: "Thắt lưng", ty_other: "Khác",
   typeL: "Kiểu", typeAll: "Tất cả", brandL: "Hãng", brandAll: "Tất cả hãng", sizeL: "Size", sizeAll: "Tất cả", sizeGuideLink: "Bảng size",
   filterBtn: "Lọc", filterClear: "Bỏ lọc",
-  sortLabel: "Sắp xếp", sortNew: "Mới nhất", sortLow: "Giá thấp nhất", sortHigh: "Giá cao nhất",
+  sortLabel: "Sắp xếp", sortPick: "Nổi bật", sortNew: "Mới nhất", sortLow: "Giá thấp nhất", sortHigh: "Giá cao nhất",
   countItems: "{n} món", countItem1: "1 món", emptyGrid: "Chưa có món nào. Bạn thử bộ lọc khác, hoặc nhờ shop tìm giúp nhé.", emptyCta: "Xem đồ order trên Instagram",
   arrAll: "Xem tất cả", arrPrev: "Cuộn lại", arrNext: "Cuộn tiếp",
   size: "Size", cond: "Tình trạng", gradeOut: "{g}/10",
@@ -1187,7 +1188,7 @@ var ST = S.settings;
 
 var lang = LS.get("dd-lang");
 if (lang !== "vi" && lang !== "en") lang = /^vi/i.test(navigator.language || "") ? "vi" : "en";
-var filter = { avail: "all", cat: "all", kind: "all", brand: "all", size: "all", sort: "new" };
+var filter = { avail: "all", cat: "all", kind: "all", brand: "all", size: "all", sort: "pick" };
 var cart = [];
 try { cart = JSON.parse(LS.get("dd-cart") || "[]"); } catch (e) { cart = []; }
 function byId(id) { for (var i = 0; i < S.products.length; i++) if (S.products[i].id === id) return S.products[i]; return null; }
@@ -1325,6 +1326,9 @@ function thumbHTML(p) {
   var ini = String(p.brand || p.name || "?").split(/\s+/).filter(function (w) { return w.length > 1; }).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
   return '<span class="thumb" aria-hidden="true">' + esc(ini || "D") + "</span>";
 }
+/* the order set by hand in the admin; pieces added since then have no place yet and come first, newest first */
+function pickRank(p) { return Array.isArray(ST.productOrder) ? ST.productOrder.indexOf(p.id) : -1; }
+function byPick(a, b) { return pickRank(a) - pickRank(b) || String(b.added || "").localeCompare(String(a.added || "")); }
 function newest(list) { return list.slice().sort(function (a, b) { return String(b.added || "").localeCompare(String(a.added || "")); }); }
 
 /* ---------- static text and sections ---------- */
@@ -1349,7 +1353,7 @@ function renderHero() {
   $("#heroLine").textContent = place(t("heroLine"));
 }
 function renderArrivals() {
-  var latest = newest(S.products.filter(function (p) { return !p.sold && p.type !== "preorder"; })).slice(0, ARR_N);
+  var latest = newest(S.products.filter(function (p) { return !p.sold && p.type !== "preorder"; })).slice(0, ARR_N).sort(byPick);
   $("#new").hidden = !latest.length;
   $("#arrRow").innerHTML = latest.map(function (p) { return cardHTML(p, true); }).join("");
   arrNav();
@@ -1587,12 +1591,13 @@ function toggleFilters(open) {
 }
 function visible() {
   var sorters = {
+    pick: byPick,
     "new": function (a, b) { return String(b.added || "").localeCompare(String(a.added || "")); },
     low: function (a, b) { return a.price - b.price; },
     high: function (a, b) { return b.price - a.price; }
   };
   /* "Ask for price" pieces take no part in price sorting: they come after the priced ones, newest first */
-  var bySort = filter.sort === "new" ? sorters["new"] : function (a, b) { return ((askPrice(a) ? 1 : 0) - (askPrice(b) ? 1 : 0)) || (askPrice(a) ? sorters["new"](a, b) : sorters[filter.sort](a, b)); };
+  var bySort = filter.sort === "new" || filter.sort === "pick" ? sorters[filter.sort] : function (a, b) { return ((askPrice(a) ? 1 : 0) - (askPrice(b) ? 1 : 0)) || (askPrice(a) ? sorters["new"](a, b) : sorters[filter.sort](a, b)); };
   return S.products.filter(function (p) { return matches(p); }).sort(function (a, b) { return ((a.sold ? 1 : 0) - (b.sold ? 1 : 0)) || bySort(a, b); });
 }
 function spec(rows) {
@@ -2384,7 +2389,7 @@ window.ddBuildDoc = function () { return buildDoc(S); };
 })();
 initAdmin();
 if (CLOUD_ON) Promise.all([cloudGet("products", "id.asc"), cloudGet("posts", "id.desc"), cloudGet("settings", "id.asc").then(null, function () { return []; })]).then(function (r) {
-  var data = { products: r[0], feed: r[1], settings: r[2][0] || null };
+  var data = { products: r[0], feed: r[1], settings: r[2].length ? Object.assign.apply(null, [{}].concat(r[2])) : null };
   if (!data.products.length && !data.feed.length && !data.settings) return;
   applyCloud(data);
   LS.set(CLOUD_KEY, JSON.stringify(data));

@@ -24,6 +24,7 @@ textarea{min-height:76px}label{display:block;font-size:13px;color:var(--mute);ma
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
 .msg{padding:10px 14px;border-radius:8px;margin:10px 0;background:#fff;border:1px solid var(--line)}.msg.err{border-color:var(--red);color:var(--red)}
 .check{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:16px;color:var(--ink)}.check input{width:22px;height:22px}
+.arr .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.arr .ph{width:auto;height:auto;min-width:0}.arr .ph img{height:auto;aspect-ratio:1;display:block;background:#eee}.arr .ph small{display:block;font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arr .ph i{top:4px;bottom:auto}.arr .ph button{position:absolute;top:2px;right:2px;padding:4px 10px;border-radius:99px}
 .bar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.hide{display:none!important}
 .row input.sel{width:22px;height:22px;flex:none;padding:0}.row.on{border-color:var(--red);background:#fff7f7}
 .selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.selbar .check{margin:0}
@@ -49,7 +50,7 @@ var T = {
     photos: "Ảnh (ảnh đầu là ảnh bìa, tối đa 20)", dragHint: "Kéo thả ảnh để đổi thứ tự (trên điện thoại: chạm giữ ảnh một chút rồi kéo). Ảnh đầu tiên là ảnh bìa.", addPhoto: "Thêm ảnh", name: "Tên", brand: "Hãng", cat: "Loại", kind: "Kiểu (không bắt buộc)", price: "Giá (VND, để trống = hỏi giá)", size: "Size (giày: 37, 37.5, 38)", grade: "Tình trạng (từ 1 đến 10)", isSold: "Đã bán", noteEn: "Mô tả tiếng Anh", noteVi: "Mô tả tiếng Việt",
     needName: "Bạn nhập tên nhé.", saved: "Đã lưu.", saving: "Đang lưu…", line: "Hàng chạy nào", lineVw: "Vivienne Westwood", lineAs: "Anna Sui", lineNone: "Chưa chọn (ẩn)", link: "Link bài Instagram", caption: "Chú thích (không bắt buộc)", date: "Ngày (không bắt buộc)", addPost: "Thêm bài", cover: "bìa",
     selAll: "Chọn tất cả", chosen: "Đã chọn {n}", clear: "Bỏ chọn", bulkEdit: "Sửa đã chọn", bulkDel: "Xóa đã chọn", bulkSure: "Xóa hẳn {n} mục đã chọn? Không thể hoàn tác (bạn có thể bấm Sao lưu trước).", bulkTitle: "Sửa {n} mục đã chọn", bulkHint: "Chỉ những ô bạn chọn hoặc nhập mới được đổi. Ô để trống thì giữ nguyên.", keep: "— giữ nguyên —", status: "Còn hàng / đã bán", inStock: "Còn hàng", apply: "Áp dụng", priceNew: "Giá mới (VND)", sizeNew: "Size mới", bulkDone: "Đã sửa {n} mục.", bulkDeleted: "Đã xóa {n} mục.",
-    imp: "Nhập 47 sản phẩm từ website", impHelp: "Làm một lần: chép các sản phẩm và bài đang có trên website vào shop này, kèm ảnh.", impDone: "Xong: đã nhập {p} sản phẩm và {f} bài.", impNone: "Không đọc được sản phẩm của website.", uploading: "Đang tải ảnh…", fail: "Có lỗi: ", askPrice: "Hỏi giá" }
+    imp: "Nhập 47 sản phẩm từ website", impHelp: "Làm một lần: chép các sản phẩm và bài đang có trên website vào shop này, kèm ảnh.", impDone: "Xong: đã nhập {p} sản phẩm và {f} bài.", impNone: "Không đọc được sản phẩm của website.", arrange: "Đổi thứ tự trên web", arrHint: "Kéo thả để đổi chỗ (trên điện thoại: chạm giữ một chút rồi kéo). Bấm ↑ để đưa món lên đầu. Món đã bán luôn nằm cuối trang nên không hiện ở đây.", arrTop: "Đưa lên đầu", arrSave: "Lưu thứ tự", arrSaved: "Đã lưu thứ tự. Khách tải lại trang là thấy.", uploading: "Đang tải ảnh…", fail: "Có lỗi: ", askPrice: "Hỏi giá" }
 };
 function t(k, v) { var s = T.vi[k] != null ? T.vi[k] : k; if (v) Object.keys(v).forEach(function (n) { s = s.replace("{" + n + "}", v[n]); }); return s; }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -197,6 +198,7 @@ function render() {
   if (st.msg) h += '<div class="msg' + (st.err ? " err" : "") + '">' + esc(st.msg) + "</div>";
   if (view === "orders") h += ordersList();
   else if (view === "settings") h += settingsForm();
+  else if (st.arr) h += arrangeForm();
   else if (st.draft) h += view === "products" ? productForm() : postForm();
   else if (st.bulk && selIds().length) h += bulkForm();
   else h += (view === "products" ? productList() : postList()) + bulkBar();
@@ -208,7 +210,7 @@ function renderLogin() {
 }
 function fmtPrice(p) { return p && +p > 0 ? "₫" + Math.round(+p).toLocaleString("en-US") : t("askPrice"); }
 function productList() {
-  var h = '<div class="bar" style="margin-top:0"><button class="pri" data-a="new">+ ' + t("add") + "</button></div><p></p>" + selBar(st.products);
+  var h = '<div class="bar" style="margin-top:0"><button class="pri" data-a="new">+ ' + t("add") + "</button>" + (st.products.length > 1 ? '<button data-a="arrange">↕ ' + t("arrange") + "</button>" : "") + "</div><p></p>" + selBar(st.products);
   if (!st.products.length) h += '<div class="card"><p>' + t("empty") + '</p><p style="color:var(--mute)">' + t("impHelp") + '</p><button data-a="import">' + t("imp") + "</button></div>";
   st.products.forEach(function (r) {
     var p = r.data, im = p.img && p.img[0];
@@ -217,6 +219,17 @@ function productList() {
   return h;
 }
 function opts(list, cur, none) { return (none ? '<option value="">' + none + "</option>" : "") + list.map(function (x) { return '<option' + (x === cur ? " selected" : "") + ">" + esc(x) + "</option>"; }).join(""); }
+/* the shop's own order: hand-set places first come, first shown; pieces without a place yet go on top, newest first */
+function arrangeList(order) {
+  var at = function (r) { return order.indexOf(r.id); };
+  return st.products.filter(function (r) { return !r.data.sold; }).sort(function (a, b) { return at(a) - at(b) || String(b.data.added || "").localeCompare(String(a.data.added || "")) || (a.id < b.id ? -1 : 1); });
+}
+function arrangeForm() {
+  return '<div class="card arr"><b>' + t("arrange") + '</b><div class="hint">' + t("arrHint") + '</div><div class="photos" style="margin-top:12px">' + st.arr.map(function (r, i) {
+    var p = r.data, name = esc(p.name);
+    return '<div class="ph" data-i="' + i + '" title="' + name + '"><img src="' + esc(p.img && p.img[0] || "data:image/gif;base64,R0lGODlhAQABAAAAACw=") + '" alt=""><i>' + (i + 1) + "</i>" + (i ? '<button data-a="arrtop" data-i="' + i + '" aria-label="' + t("arrTop") + ": " + name + '">↑</button>' : "") + "<small>" + name + "</small></div>";
+  }).join("") + '</div><div class="bar" style="position:sticky;bottom:0;background:#fff;padding:10px 0"><button class="pri" data-a="arrsave"' + (st.busy ? " disabled" : "") + ">" + t("arrSave") + '</button><button data-a="arrcancel">' + t("cancel") + "</button></div></div>";
+}
 function photoBox(imgs) {
   return '<label>' + t("photos") + '</label><div class="photos">' + imgs.map(function (u, i) { return '<div class="ph" data-i="' + i + '"><img src="' + esc(u) + '" alt=""><button type="button" data-a="rmphoto" data-i="' + i + '">×</button>' + (i === 0 ? "<i>" + t("cover") + "</i>" : "") + "</div>"; }).join("") + "</div>" + (imgs.length > 1 ? '<div class="hint">' + t("dragHint") + "</div>" : "") +
     (imgs.length < MAXPHOTOS ? '<div class="bar" style="margin-top:8px"><label class="btn" style="margin:0;color:var(--ink);font-size:16px">' + t("addPhoto") + '<input type="file" id="files" accept="image/*" multiple style="display:none"></label></div>' : "");
@@ -295,7 +308,7 @@ function guard(p) { st.busy = true; return p.then(function (x) { st.busy = false
   document.addEventListener("pointerup", function () {
     if (!dg) return; var d = dg, on = d.on, wrap = d.el.parentNode; stop(true); if (!on) return;
     var f = document.querySelector("#pform,#qform"); if (f && st.draft) readForm(f, st.draft);
-    var l = st.draft.img || st.draft.imgs, order = Array.prototype.map.call(wrap.children, function (n) { return +n.dataset.i; });
+    var l = st.arr || st.draft.img || st.draft.imgs, order = Array.prototype.map.call(wrap.children, function (n) { return +n.dataset.i; });
     var nl = order.map(function (i) { return l[i]; }); l.splice.apply(l, [0, l.length].concat(nl)); render();
   });
   document.addEventListener("pointercancel", function () { stop(); });
@@ -307,11 +320,18 @@ document.addEventListener("click", function (ev) {
   var b = ev.target.closest("button"); if (!b) return;
   if (b.id === "backup") return backup();
   if (b.id === "out") { saveSession(null); st.msg = ""; return render(); }
-  if (b.dataset.v) { view = b.dataset.v; st.draft = null; st.sel = {}; st.bulk = false; st.msg = ""; return render(); }
+  if (b.dataset.v) { view = b.dataset.v; st.draft = null; st.arr = null; st.sel = {}; st.bulk = false; st.msg = ""; return render(); }
   var a = b.dataset.a; if (!a) return;
   var id = b.dataset.id, form = document.querySelector("#pform,#qform");
   if (form && st.draft) readForm(form, st.draft);
   if (a === "new") { st.draft = blankProduct(); st.msg = ""; return render(); }
+  if (a === "arrange") return guard(api("/rest/v1/settings?select=data&id=eq.zorder")).then(function (x) { st.order = x[0] && x[0].data.productOrder || []; st.arr = arrangeList(st.order); st.sel = {}; st.msg = ""; render(); });
+  if (a === "arrtop") { st.arr.unshift(st.arr.splice(+b.dataset.i, 1)[0]); return render(); }
+  if (a === "arrcancel") { st.arr = null; return render(); }
+  if (a === "arrsave") {
+    var ids0 = st.arr.map(function (r) { return r.id; }), data0 = { productOrder: ids0.concat(st.order.filter(function (x) { return ids0.indexOf(x) < 0; })) };   /* sold pieces keep their place for when they come back */
+    return guard(api("/rest/v1/settings?on_conflict=id", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: "zorder", data: data0 }) })).then(function () { st.arr = null; say(t("arrSaved")); render(); });
+  }
   if (a === "newpost") { st.draft = { imgs: [], line: "none", url: "", caption: "", date: "" }; st.msg = ""; return render(); }
   if (a === "cancel") { st.draft = null; return render(); }
   if (a === "rmphoto") { (st.draft.img || st.draft.imgs).splice(+b.dataset.i, 1); return render(); }
